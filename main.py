@@ -48,19 +48,31 @@ def index(state: State) -> Page:
     content = [
         Header("Gift Tracker"),
         "Total budget: $" + str(state.budget),
+        LineBreak(),
         "Planned (all gifts): $" + str(planned),
+        LineBreak(),
         "Spent so far (bought): $" + str(state.total_spent),
+        LineBreak(),
         "Money left: $" + str(state.budget - planned),
+        HorizontalRule(),
         "Set your overall budget:",
+        LineBreak(),
         TextBox("new_budget", str(state.budget)),
+        LineBreak(),
         Button("Save Budget", save_budget),
+        HorizontalRule(),
         "Default limit per person: $" + str(state.per_person_limit),
+        LineBreak(),
         "Set default limit per person:",
+        LineBreak(),
         TextBox("new_limit", str(state.per_person_limit)),
+        LineBreak(),
         Button("Save Limit", save_limit),
+        HorizontalRule(),
         Button("View People!", view_people)
     ]
     if planned > state.budget:
+        content.append(LineBreak())
         content.append("Warning: over budget by $" + str(planned - state.budget))
     return Page(state, content)
 
@@ -108,9 +120,13 @@ def add_reciprient(state: State) -> Page:
     return Page(state, [
         Header("Add Recipient"),
         "Name:",
+        LineBreak(),
         TextBox("name"),
+        LineBreak(),
         "Limit (0 means no limit):",
+        LineBreak(),
         TextBox("limit", str(state.per_person_limit)),
+        LineBreak(),
         Button("Save", save_reciprient),
         Button("Cancel", view_people)
     ])
@@ -146,6 +162,8 @@ def view_people(state: State) -> Page:
     content = [Header("People")]
     for person in state.recipients:
         content.append(Button(person.name, view_person, [Argument("person_name", person.name)]))
+        content.append(LineBreak())
+    content.append(HorizontalRule())
     content.append(Button("Add Recipient", add_reciprient))
     content.append(Button("Back", index))
     return Page(state, content)
@@ -169,13 +187,18 @@ def view_person(state: State, person_name: str) -> Page:
         if person.name == person_name:
             content = [Header(person.name + "'s Gifts")]
             content.append("Limit for " + person.name + ": $" + str(person.limit))
+            content.append(LineBreak())
             # One line and one toggle button per gift
             for gift in person.gifts:
+                # Conditional expression: picks "[x] " if the gift is bought,
+                # otherwise "[ ] ". It is a one-line version of an if/else.
                 mark = "[x] " if gift.is_bought else "[ ] "
                 content.append(mark + gift.name + ": $" + str(gift.price))
                 content.append(Button("Toggle bought", toggle_bought,
                                       [Argument("person_name", person.name),
                                        Argument("gift_name", gift.name)]))
+                content.append(LineBreak())
+            content.append(HorizontalRule())
             content.append(Button("Add Gift", add_gift, [Argument("person_name", person.name)]))
             content.append(Button("Back", view_people))
             return Page(state, content)
@@ -219,9 +242,13 @@ def add_gift(state: State, person_name: str) -> Page:
     return Page(state, [
         Header("Add Gift for " + person_name),
         "Gift Name:",
+        LineBreak(),
         TextBox("name"),
+        LineBreak(),
         "Price:",
+        LineBreak(),
         TextBox("price"),
+        LineBreak(),
         Button("Save", save_gift, [Argument("person_name", person_name)]),
         Button("Cancel", view_person, [Argument("person_name", person_name)])
     ])
@@ -251,6 +278,7 @@ def save_gift(state: State, name: str, price: float, person_name: str) -> Page:
                     Header("Over Person Limit"),
                     "Adding " + name + " ($" + str(price) + ") puts " + person_name +
                     " over their $" + str(person.limit) + " limit.",
+                    LineBreak(),
                     Button("Add Anyway", confirm_gift, [Argument("name", name),
                                                         Argument("price", price),
                                                         Argument("person_name", person_name)]),
@@ -261,6 +289,7 @@ def save_gift(state: State, name: str, price: float, person_name: str) -> Page:
         return Page(state, [
             Header("Over Budget Warning"),
             "Adding " + name + " ($" + str(price) + ") will put you over your budget of $" + str(state.budget) + ".",
+            LineBreak(),
             Button("Add Anyway", confirm_gift, [Argument("name", name),
                                                 Argument("price", price),
                                                 Argument("person_name", person_name)]),
@@ -374,16 +403,27 @@ assert_equal(
     Page(State(100.0, 0.0, [], 0.0), [
         Header("Gift Tracker"),
         "Total budget: $100.0",
+        LineBreak(),
         "Planned (all gifts): $0.0",
+        LineBreak(),
         "Spent so far (bought): $0.0",
+        LineBreak(),
         "Money left: $100.0",
+        HorizontalRule(),
         "Set your overall budget:",
+        LineBreak(),
         TextBox("new_budget", "100.0"),
+        LineBreak(),
         Button("Save Budget", save_budget),
+        HorizontalRule(),
         "Default limit per person: $0.0",
+        LineBreak(),
         "Set default limit per person:",
+        LineBreak(),
         TextBox("new_limit", "0.0"),
+        LineBreak(),
         Button("Save Limit", save_limit),
+        HorizontalRule(),
         Button("View People!", view_people)
     ]))
 
@@ -394,17 +434,29 @@ assert_equal(
     Page(over, [
         Header("Gift Tracker"),
         "Total budget: $50.0",
+        LineBreak(),
         "Planned (all gifts): $60.0",
+        LineBreak(),
         "Spent so far (bought): $0.0",
+        LineBreak(),
         "Money left: $-10.0",
+        HorizontalRule(),
         "Set your overall budget:",
+        LineBreak(),
         TextBox("new_budget", "50.0"),
+        LineBreak(),
         Button("Save Budget", save_budget),
+        HorizontalRule(),
         "Default limit per person: $0.0",
+        LineBreak(),
         "Set default limit per person:",
+        LineBreak(),
         TextBox("new_limit", "0.0"),
+        LineBreak(),
         Button("Save Limit", save_limit),
+        HorizontalRule(),
         Button("View People!", view_people),
+        LineBreak(),
         "Warning: over budget by $10.0"
     ]))
 
@@ -420,9 +472,13 @@ assert_equal(
     Page(State(0.0, 0.0, [], 25.0), [
         Header("Add Recipient"),
         "Name:",
+        LineBreak(),
         TextBox("name"),
+        LineBreak(),
         "Limit (0 means no limit):",
+        LineBreak(),
         TextBox("limit", "25.0"),
+        LineBreak(),
         Button("Save", save_reciprient),
         Button("Cancel", view_people)
     ]))
@@ -439,6 +495,7 @@ assert_equal(
     view_people(State(0.0, 0.0, [], 0.0)),
     Page(State(0.0, 0.0, [], 0.0), [
         Header("People"),
+        HorizontalRule(),
         Button("Add Recipient", add_reciprient),
         Button("Back", index)
     ]))
@@ -448,7 +505,10 @@ assert_equal(
     Page(two, [
         Header("People"),
         Button("Ann", view_person, [Argument("person_name", "Ann")]),
+        LineBreak(),
         Button("Bo", view_person, [Argument("person_name", "Bo")]),
+        LineBreak(),
+        HorizontalRule(),
         Button("Add Recipient", add_reciprient),
         Button("Back", index)
     ]))
@@ -460,12 +520,16 @@ assert_equal(
     Page(s, [
         Header("Colin's Gifts"),
         "Limit for Colin: $20.0",
+        LineBreak(),
         "[x] Book: $10.0",
         Button("Toggle bought", toggle_bought, [Argument("person_name", "Colin"),
                                                 Argument("gift_name", "Book")]),
+        LineBreak(),
         "[ ] Pen: $5.0",
         Button("Toggle bought", toggle_bought, [Argument("person_name", "Colin"),
                                                 Argument("gift_name", "Pen")]),
+        LineBreak(),
+        HorizontalRule(),
         Button("Add Gift", add_gift, [Argument("person_name", "Colin")]),
         Button("Back", view_people)
     ]))
@@ -476,6 +540,8 @@ assert_equal(
     Page(s, [
         Header("Ann's Gifts"),
         "Limit for Ann: $0.0",
+        LineBreak(),
+        HorizontalRule(),
         Button("Add Gift", add_gift, [Argument("person_name", "Ann")]),
         Button("Back", view_people)
     ]))
@@ -507,9 +573,13 @@ assert_equal(
     Page(State(0.0, 0.0, [], 0.0), [
         Header("Add Gift for Colin"),
         "Gift Name:",
+        LineBreak(),
         TextBox("name"),
+        LineBreak(),
         "Price:",
+        LineBreak(),
         TextBox("price"),
+        LineBreak(),
         Button("Save", save_gift, [Argument("person_name", "Colin")]),
         Button("Cancel", view_person, [Argument("person_name", "Colin")])
     ]))
@@ -543,6 +613,7 @@ assert_equal(
     Page(s, [
         Header("Over Person Limit"),
         "Adding Pen ($10.0) puts Colin over their $20.0 limit.",
+        LineBreak(),
         Button("Add Anyway", confirm_gift, [Argument("name", "Pen"),
                                             Argument("price", 10.0),
                                             Argument("person_name", "Colin")]),
@@ -556,6 +627,7 @@ assert_equal(
     Page(s, [
         Header("Over Budget Warning"),
         "Adding Pen ($10.0) will put you over your budget of $15.0.",
+        LineBreak(),
         Button("Add Anyway", confirm_gift, [Argument("name", "Pen"),
                                             Argument("price", 10.0),
                                             Argument("person_name", "Colin")]),
@@ -564,3 +636,4 @@ assert_equal(
 
 
 start_server(State(0.0, 0.0, [], 0.0))
+
